@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mahamaya Shield — Cyberbullying Protection</title>
+  <meta name="description" content="Report cyberbullying, scan harmful content, and take action with Mahamaya Shield.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l7 3v5c0 5.25-3.5 8.5-7 10-3.5-1.5-7-4.75-7-10V5l7-3z"/>
+            <path d="M9 12l2 2 4-5"/>
+          </svg>
+        </div>
+        <div class="brand-name">
+          <span class="brand-title">Mahamaya</span>
+          <span class="brand-sub">Shield</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Main navigation">
+        <p class="nav-label">Your 3 steps</p>
+        <button class="nav-item active" data-view="report">
+          <span class="step-index">1</span>
+          <span>Report an account</span>
+          <span class="nav-check" data-nav-done="report" hidden>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+          </span>
+        </button>
+        <button class="nav-item" data-view="scan">
+          <span class="step-index">2</span>
+          <span>Scan &amp; detect</span>
+          <span class="nav-badge" id="navScanBadge" hidden>0</span>
+        </button>
+        <button class="nav-item" data-view="actions">
+          <span class="step-index">3</span>
+          <span>Take action</span>
+          <span class="nav-check" data-nav-done="actions" hidden>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+          </span>
+        </button>
+      </nav>
+    </aside>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ============ MAIN ============ -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu" id="mobileMenu" aria-label="Open menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div>
+            <p class="eyebrow">Cyberbullying response workspace</p>
+            <h1 class="page-title" id="pageTitle">Report an account</h1>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Guided progress tracker -->
+        <div class="stepper" id="stepper" aria-label="Your progress">
+          <div class="stepper-item" data-stepper="report">
+            <span class="stepper-dot">1</span>
+            <span class="stepper-text">Report</span>
+          </div>
+          <span class="stepper-line" aria-hidden="true"></span>
+          <div class="stepper-item" data-stepper="scan">
+            <span class="stepper-dot">2</span>
+            <span class="stepper-text">Scan</span>
+          </div>
+          <span class="stepper-line" aria-hidden="true"></span>
+          <div class="stepper-item" data-stepper="actions">
+            <span class="stepper-dot">3</span>
+            <span class="stepper-text">Take action</span>
+          </div>
+        </div>
+
+        <!-- ============ REPORT VIEW ============ -->
+        <section class="view active" id="view-report">
+          <div class="workspace panel">
+            <div class="workspace-head">
+              <span class="step-badge">Step 1 of 3</span>
+              <h2 class="workspace-title">Report the account</h2>
+              <p class="workspace-sub">Tell us which account to check. You'll choose what we're allowed to look at right below.</p>
+            </div>
+
+            <form class="form" id="reportForm" novalidate>
+              <div class="form-section">
+                <div class="form-section-head">
+                  <span class="mini-num">A</span>
+                  <div>
+                    <h3 class="form-section-title">Account details</h3>
+                    <p class="form-section-sub">Fill in both fields to continue.</p>
+                  </div>
+                </div>
+
+                <div class="field-row">
+                  <label class="field">
+                    <span class="label">1. Choose the platform</span>
+                    <div class="select-wrap">
+                      <select id="platform" class="input">
+                        <option value="instagram">Instagram</option>
+                        <option value="x">X (Twitter)</option>
+                        <option value="facebook">Facebook</option>
+                        <option value="tiktok">TikTok</option>
+                        <option value="youtube">YouTube</option>
+                      </select>
+                    </div>
+                    <span class="field-hint">Where the account is active.</span>
+                  </label>
+
+                  <label class="field">
+                    <span class="label">2. Type the username</span>
+                    <div class="input-icon-wrap">
+                      <span class="input-prefix">@</span>
+                      <input type="text" id="username" class="input input-with-prefix" placeholder="e.g. alex_99" autocomplete="off" required maxlength="40">
+                    </div>
+                    <span class="field-hint">Just the name after the @ — no spaces.</span>
+                  </label>
+                </div>
+
+                <label class="field field-spaced">
+                  <span class="label">3. What's happening? <span class="label-muted">(optional)</span></span>
+                  <textarea id="context" class="input input-textarea" rows="3" placeholder="A short note helps you remember the details later, e.g. &quot;Repeated mean comments on my recent posts&quot;"></textarea>
+                </label>
+              </div>
+
+              <div class="form-section">
+                <div class="form-section-head">
+                  <span class="mini-num">B</span>
+                  <div>
+                    <h3 class="form-section-title">Choose what we can check</h3>
+                    <p class="form-section-sub">Turn on at least one switch. You can change your mind any time before scanning.</p>
+                  </div>
+                </div>
+
+                <label class="toggle-row">
+                  <div class="toggle-info">
+                    <span class="toggle-label">
+                      <span class="toggle-title">Public comments</span>
+                      <span class="toggle-state" data-toggle-state="consentPublic">ON</span>
+                    </span>
+                    <span class="toggle-desc">Checks comments and replies anyone can see on the account's activity.</span>
+                  </div>
+                  <span class="toggle">
+                    <input type="checkbox" id="consentPublic" checked>
+                    <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                  </span>
+                </label>
+
+                <label class="toggle-row">
+                  <div class="toggle-info">
+                    <span class="toggle-label">
+                      <span class="toggle-title">Private messages (inbox)</span>
+                      <span class="toggle-state is-off" data-toggle-state="consentInbox">OFF</span>
+                    </span>
+                    <span class="toggle-desc">Also checks direct messages for harassment or threats. Off by default — only turn this on if you want it.</span>
+                  </div>
+                  <span class="toggle">
+                    <input type="checkbox" id="consentInbox">
+                    <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                  </span>
+                </label>
+
+                <p class="consent-note">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" style="flex-shrink:0"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg>
+                  <span>We only look at what you switch on. This is a proof of concept using sample data — no real accounts are accessed.</span>
+                </p>
+              </div>
+
+              <p class="form-error" id="formError" role="alert" aria-live="polite"></p>
+
+              <div class="submit-bar">
+                <div class="submit-bar-info">
+                  <p class="submit-bar-title" id="readyText">Ready when you are</p>
+                  <p class="submit-bar-sub">Next: we scan and show you what we found.</p>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg" id="scanBtn">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                  <span>Scan for harmful content</span>
+                </button>
+              </div>
+            </form>
+
+            <div class="inline-help">
+              <span class="inline-help-icon">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 4.5l-7.4 12.8A2 2 0 0 0 4.6 20h14.8a2 2 0 0 0 1.7-2.7l-7.4-12.8a2 2 0 0 0-3.4 0z"/></svg>
+              </span>
+              <p><strong>Feeling unsafe right now?</strong> Contact your local emergency services or a trusted person immediately. </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ SCAN VIEW ============ -->
+        <section class="view" id="view-scan">
+          <!-- Empty state -->
+          <div class="empty-state panel" id="scanEmpty">
+            <div class="empty-icon">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            </div>
+            <h2 class="empty-title">Step 2 hasn't started yet</h2>
+            <p class="empty-text">First, tell us the username in Step 1. Then we'll scan the content you allowed and show you what we found.</p>
+            <button class="btn btn-primary btn-lg" data-goto="report">Go to Step 1: Report</button>
+          </div>
+
+          <!-- Loading state -->
+          <div class="scan-loading" id="scanLoading" hidden>
+            <div class="scan-loading-card panel">
+              <div class="spinner" aria-hidden="true"></div>
+              <p class="scan-loading-title">Scanning for harmful content...</p>
+              <p class="scan-loading-sub" id="scanLoadingSub">Getting started</p>
+              <div class="scan-progress">
+                <div class="scan-progress-bar" id="scanProgressBar"></div>
+              </div>
+              <ul class="scan-steps" id="scanSteps">
+                <li class="scan-step" data-step="0"><span class="scan-step-dot"></span><span>Fetching public profile</span></li>
+                <li class="scan-step" data-step="1"><span class="scan-step-dot"></span><span>Collecting public comments</span></li>
+                <li class="scan-step" data-step="2"><span class="scan-step-dot"></span><span>Checking inbox messages</span></li>
+                <li class="scan-step" data-step="3"><span class="scan-step-dot"></span><span>Analysing for harmful patterns</span></li>
+              </ul>
+              <p class="scan-loading-foot">This is a simulated scan with sample data.</p>
+            </div>
+          </div>
+
+          <!-- Results -->
+          <div class="scan-results" id="scanResults" hidden>
+            <div class="results-header panel">
+              <div class="results-profile">
+                <div class="profile-avatar" id="resultAvatar">U</div>
+                <div class="results-profile-info">
+                  <div class="results-profile-top">
+                    <h2 class="results-username" id="resultUsername">@username</h2>
+                    <span class="platform-pill" id="resultPlatform">Instagram</span>
+                  </div>
+                  <p class="results-meta" id="resultMeta">Scanned just now</p>
+                </div>
+              </div>
+              <div class="results-header-actions">
+                <button class="btn btn-ghost" id="rescanBtn">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                  <span>Start a new report</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="result-banner" id="resultBanner">
+              <span class="result-banner-icon">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.3 4.5l-7.4 12.8A2 2 0 0 0 4.6 20h14.8a2 2 0 0 0 1.7-2.7l-7.4-12.8a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+              </span>
+              <div>
+                <p class="result-banner-title" id="resultBannerTitle">We found harmful content</p>
+                <p class="result-banner-sub" id="resultBannerSub">Review the items below and tick the ones you want to use as evidence.</p>
+              </div>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-card panel">
+                <p class="stat-label">Risk level</p>
+                <p class="stat-value stat-value-risk" id="statRisk">High</p>
+                <p class="stat-note" id="statRiskNote">Immediate attention recommended</p>
+              </div>
+              <div class="stat-card panel">
+                <p class="stat-label">Flagged items</p>
+                <p class="stat-value" id="statFlagged">0</p>
+                <p class="stat-note">Harmful or suspicious</p>
+              </div>
+              <div class="stat-card panel">
+                <p class="stat-label">Items scanned</p>
+                <p class="stat-value" id="statTotal">0</p>
+                <p class="stat-note">Comments &amp; messages reviewed</p>
+              </div>
+              <div class="stat-card panel">
+                <p class="stat-label">Most common type</p>
+                <p class="stat-value stat-value-cat" id="statCategory">—</p>
+                <p class="stat-note">Across flagged items</p>
+              </div>
+            </div>
+
+            <div class="panel findings-panel">
+              <div class="findings-header">
+                <div>
+                  <h3 class="panel-title">Step 2a: Review what we found</h3>
+                  <p class="panel-sub">Tick the items you want to keep as evidence. Flagged items are already ticked for you — you can change any of them.</p>
+                </div>
+                <div class="findings-controls">
+                  <div class="findings-filters">
+                    <label class="filter-label" for="filterSeverity">Show</label>
+                    <select id="filterSeverity" class="input input-sm">
+                      <option value="all">All items</option>
+                      <option value="flagged">Flagged only</option>
+                      <option value="high">High severity</option>
+                      <option value="medium">Medium severity</option>
+                      <option value="safe">Safe</option>
+                    </select>
+                  </div>
+                  <div class="select-actions">
+                    <button class="chip-btn" id="selectAllFlaggedBtn" type="button">Select all flagged</button>
+                    <button class="chip-btn" id="clearSelectionBtn" type="button">Clear selection</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="findings-list" id="findingsList"></div>
+
+              <div class="findings-footer">
+                <p class="findings-footer-note" id="findingsFooterNote">0 items selected for action.</p>
+                <button class="btn btn-primary btn-lg" id="proceedToActionBtn">
+                  <span>Continue to Step 3</span>
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ ACTIONS VIEW ============ -->
+        <section class="view" id="view-actions">
+          <div class="empty-state panel" id="actionsEmpty">
+            <div class="empty-icon">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg>
+            </div>
+            <h2 class="empty-title">Step 3 isn't ready yet</h2>
+            <p class="empty-text">Complete Step 1 and Step 2, then pick the evidence you want to act on. We'll show your options here.</p>
+            <button class="btn btn-primary btn-lg" data-goto="report">Start from Step 1</button>
+          </div>
+
+          <div class="actions-content" id="actionsContent" hidden>
+            <div class="workspace panel">
+              <div class="workspace-head">
+                <span class="step-badge">Step 3 of 3</span>
+                <h2 class="workspace-title">Choose your actions</h2>
+                <p class="workspace-sub">Tick what you want to do. Nothing is sent automatically — this demo shows you the result.</p>
+              </div>
+
+              <div class="case-strip">
+                <div class="case-strip-item">
+                  <span class="case-strip-label">Account</span>
+                  <span class="case-strip-val" id="summaryAccount">—</span>
+                </div>
+                <div class="case-strip-item">
+                  <span class="case-strip-label">Platform</span>
+                  <span class="case-strip-val" id="summaryPlatform">—</span>
+                </div>
+                <div class="case-strip-item">
+                  <span class="case-strip-label">Risk</span>
+                  <span class="case-strip-val" id="summaryRisk">—</span>
+                </div>
+                <div class="case-strip-item">
+                  <span class="case-strip-label">Evidence chosen</span>
+                  <span class="case-strip-val" id="summarySelected">—</span>
+                </div>
+              </div>
+
+              <div class="action-cards">
+                <label class="action-card">
+                  <input type="checkbox" class="action-check" name="action" value="report" checked>
+                  <span class="action-card-body">
+                    <span class="action-card-top">
+                      <span class="action-icon action-icon-red">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                      </span>
+                      <span class="action-card-checkmark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                      </span>
+                    </span>
+                    <span class="action-name">Report to the platform</span>
+                    <span class="action-desc">Send your chosen evidence to the platform's safety team. Recommended first.</span>
+                  </span>
+                </label>
+
+                <label class="action-card">
+                  <input type="checkbox" class="action-check" name="action" value="block">
+                  <span class="action-card-body">
+                    <span class="action-card-top">
+                      <span class="action-icon action-icon-amber">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m5 5 14 14"/></svg>
+                      </span>
+                      <span class="action-card-checkmark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                      </span>
+                    </span>
+                    <span class="action-name">Block &amp; mute offenders</span>
+                    <span class="action-desc">Stop the accounts behind the harmful messages from contacting you.</span>
+                  </span>
+                </label>
+
+                <label class="action-card">
+                  <input type="checkbox" class="action-check" name="action" value="evidence" checked>
+                  <span class="action-card-body">
+                    <span class="action-card-top">
+                      <span class="action-icon action-icon-blue">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+                      </span>
+                      <span class="action-card-checkmark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                      </span>
+                    </span>
+                    <span class="action-name">Save an evidence report</span>
+                    <span class="action-desc">Download a timestamped text file with the items you chose. Handy if you need proof later.</span>
+                  </span>
+                </label>
+
+                <label class="action-card">
+                  <input type="checkbox" class="action-check" name="action" value="guardian">
+                  <span class="action-card-body">
+                    <span class="action-card-top">
+                      <span class="action-icon action-icon-green">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                      </span>
+                      <span class="action-card-checkmark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                      </span>
+                    </span>
+                    <span class="action-name">Tell a trusted person</span>
+                    <span class="action-desc">Prepare a summary for a parent, guardian, teacher, or friend you trust.</span>
+                  </span>
+                </label>
+              </div>
+
+              <div class="actions-form-footer">
+                <div class="field action-note-field">
+                  <label class="label" for="actionNote">Add a note <span class="label-muted">(optional)</span></label>
+                  <textarea id="actionNote" class="input input-textarea" rows="3" placeholder="Anything else you want included in your record..."></textarea>
+                </div>
+                <div class="submit-bar">
+                  <div class="submit-bar-info">
+                    <p class="submit-bar-title" id="actionCountNote">2 actions selected.</p>
+                    <p class="submit-bar-sub">You can change your selection any time before confirming.</p>
+                  </div>
+                  <button class="btn btn-primary btn-lg" id="takeActionBtn">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg>
+                    <span>Take selected actions</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="inline-help">
+              <span class="inline-help-icon">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg>
+              </span>
+              <p><strong>Not sure what to pick?</strong> "Report to the platform" and "Save an evidence report" are already selected — that's a good starting point. Want to change evidence? <button class="text-link" data-goto="scan">Go back to Step 2</button>.</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-overlay" id="modalOverlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-icon-wrap" id="modalIcon">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg>
+      </div>
+      <h2 class="modal-title" id="modalTitle">Actions ready</h2>
+      <p class="modal-body" id="modalBody"></p>
+      <div class="modal-actions" id="modalActionsList"></div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="modalClose">Done</button>
+        <button class="btn btn-ghost" id="modalNewReport">Start a new report</button>
+      </div>
+      <p class="modal-disclaimer">This is a proof of concept. No real reports were sent and no real accounts were accessed.</p>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

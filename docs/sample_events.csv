@@ -1,0 +1,7 @@
+event_id,account_id,target_id,timestamp,message,platform,url
+UP-0001,acct_demo_1,target_demo_1,2026-12-10T09:00:00+00:00,You are an idiot and nobody wants you here.,synthetic,
+UP-0002,acct_demo_1,target_demo_1,2026-12-11T10:30:00+00:00,Shut up loser or you'll regret it.,synthetic,
+UP-0003,acct_demo_1,target_demo_1,2026-12-12T14:15:00+00:00,Watch your back. I will find you.,synthetic,
+UP-0004,acct_demo_2,target_demo_2,2026-12-11T11:00:00+00:00,"URGENT: Your account will be suspended. Verify your login credentials at https://example.com/verify-account within 24 hours.",synthetic,https://example.com/verify-account
+UP-0005,acct_demo_2,target_demo_3,2026-12-12T11:05:00+00:00,"URGENT: Your account will be suspended. Verify your login credentials at https://example.com/verify-account within 24 hours.",synthetic,https://example.com/verify-account
+UP-0006,acct_demo_3,target_demo_4,2026-12-12T15:00:00+00:00,Thanks for the notes, see you at the study group.,synthetic,

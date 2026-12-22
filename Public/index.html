@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mahamaya Shield — Digital Threat Investigation PoC</title>
+  <meta name="description" content="Digital Threat Investigation proof of concept: rule-based indicators for cyberbullying and scam patterns, for human review only.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l7 3v5c0 5.25-3.5 8.5-7 10-3.5-1.5-7-4.75-7-10V5l7-3z"/>
+            <path d="M9 12l2 2 4-5"/>
+          </svg>
+        </div>
+        <div class="brand-name">
+          <span class="brand-title">Mahamaya</span>
+          <span class="brand-sub">Shield PoC</span>
+        </div>
+      </div>
+
+      <!-- Dataset selector + CSV upload -->
+      <div class="sidebar-section">
+        <p class="nav-label">Dataset</p>
+        <div class="sidebar-select-row">
+          <div class="select-wrap sidebar-select-wrap">
+            <select id="datasetSelect" class="input input-sm sidebar-input" aria-label="Dataset">
+              <option value="synthetic">Built-in synthetic dataset</option>
+            </select>
+          </div>
+          <button type="button" class="icon-btn" id="refreshDatasetsBtn" title="Refresh datasets" aria-label="Refresh datasets">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost sidebar-delete" id="deleteDatasetBtn" hidden>Delete uploaded dataset</button>
+
+        <div class="upload-box">
+          <label class="upload-label" for="csvFile">Upload a CSV dataset</label>
+          <input type="file" id="csvFile" accept=".csv,text/csv" class="file-input">
+          <p class="sidebar-hint" id="uploadFileName">Required: event_id, account_id, target_id, timestamp, message</p>
+          <button type="button" class="btn btn-sm btn-primary" id="uploadBtn">Upload &amp; analyse</button>
+          <div class="upload-feedback" id="uploadFeedback" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <!-- Module selection -->
+      <div class="sidebar-section">
+        <p class="nav-label">Analysis module</p>
+        <div class="module-switch" role="group" aria-label="Analysis module">
+          <button type="button" class="module-btn" data-module="cyberbullying">Cyberbullying</button>
+          <button type="button" class="module-btn" data-module="scam">Scam detection</button>
+          <button type="button" class="module-btn active" data-module="combined">Combined</button>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="nav sidebar-nav" aria-label="Investigation views">
+        <p class="nav-label">Investigate</p>
+        <button type="button" class="nav-item active" data-view="overview">
+          <span class="step-index">1</span><span>Overview</span>
+        </button>
+        <button type="button" class="nav-item" data-view="events">
+          <span class="step-index">2</span><span>Event explorer</span>
+        </button>
+        <button type="button" class="nav-item" data-view="behaviour">
+          <span class="step-index">3</span><span>Behaviour</span>
+        </button>
+        <button type="button" class="nav-item" data-view="timeline">
+          <span class="step-index">4</span><span>Timeline</span>
+        </button>
+        <button type="button" class="nav-item" data-view="network">
+          <span class="step-index">5</span><span>Network</span>
+        </button>
+        <button type="button" class="nav-item" data-view="campaigns">
+          <span class="step-index">6</span><span>Scam campaigns</span>
+        </button>
+        <button type="button" class="nav-item" data-view="evidence">
+          <span class="step-index">7</span><span>Evidence summary</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-ethics">
+        <strong>Ethical use</strong>
+        <p>Synthetic or authorised data only. Results are rule-based indicators for human review — not proof of wrongdoing. Do not use to identify, contact, or punish real people.</p>
+      </div>
+    </aside>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ============ MAIN ============ -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu" id="mobileMenu" aria-label="Open menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div>
+            <p class="eyebrow">Digital threat investigation · PoC</p>
+            <h1 class="page-title" id="pageTitle">Overview</h1>
+            <p class="page-subtitle" id="pageSubtitle">Summary metrics for the selected dataset and module.</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="context-chip" id="contextChip">Synthetic · Combined</span>
+          <span class="status-pill is-connecting" id="apiStatus">Connecting…</span>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="ethics-banner" id="ethicsBanner">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 4.5l-7.4 12.8A2 2 0 0 0 4.6 20h14.8a2 2 0 0 0 1.7-2.7l-7.4-12.8a2 2 0 0 0-3.4 0z"/></svg>
+          <p><strong>Indicators for human review only.</strong> This proof of concept uses transparent rule-based logic. Findings are not proof of wrongdoing or coordination, and review-priority scores are not calibrated probabilities. Use synthetic data or data you are authorised to analyse.</p>
+        </div>
+
+        <div class="global-alert" id="globalAlert" role="alert" hidden>
+          <span id="globalAlertText"></span>
+        </div>
+
+        <!-- ============ OVERVIEW ============ -->
+        <section class="view active" id="view-overview">
+          <div id="overviewContent"></div>
+        </section>
+
+        <!-- ============ EVENT EXPLORER ============ -->
+        <section class="view" id="view-events">
+          <form class="panel filter-panel" id="eventsForm">
+            <div class="filter-grid">
+              <label class="filter-field filter-field-wide">
+                <span class="label">Search</span>
+                <input type="text" class="input input-sm" id="eventsSearch" placeholder="Event ID, account, target, message, URL…" autocomplete="off">
+              </label>
+              <label class="filter-field">
+                <span class="label">Risk level</span>
+                <div class="select-wrap">
+                  <select class="input input-sm" id="eventsRisk">
+                    <option value="">All levels</option>
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                    <option value="none">None (not flagged)</option>
+                  </select>
+                </div>
+              </label>
+              <label class="filter-field">
+                <span class="label">Flag type</span>
+                <div class="select-wrap">
+                  <select class="input input-sm" id="eventsFlag">
+                    <option value="">Any</option>
+                    <option value="flagged">Flagged only</option>
+                    <option value="cyberbullying">Cyberbullying</option>
+                    <option value="scam">Scam</option>
+                  </select>
+                </div>
+              </label>
+              <label class="filter-field">
+                <span class="label">Account ID</span>
+                <input type="text" class="input input-sm" id="eventsAccount" placeholder="e.g. acct_alpha" autocomplete="off">
+              </label>
+              <label class="filter-field">
+                <span class="label">Target ID</span>
+                <input type="text" class="input input-sm" id="eventsTarget" placeholder="e.g. target_01" autocomplete="off">
+              </label>
+              <label class="filter-field">
+                <span class="label">Per page</span>
+                <div class="select-wrap">
+                  <select class="input input-sm" id="eventsPageSize">
+                    <option value="10">10</option>
+                    <option value="25" selected>25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                  </select>
+                </div>
+              </label>
+            </div>
+            <div class="filter-actions">
+              <button type="submit" class="btn btn-primary btn-sm" id="eventsApplyBtn">Apply filters</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="eventsResetBtn">Reset</button>
+              <span class="filter-summary" id="eventsSummary"></span>
+            </div>
+          </form>
+          <div id="eventsTableWrap"></div>
+          <div class="pagination" id="eventsPagination"></div>
+        </section>
+
+        <!-- ============ BEHAVIOUR ============ -->
+        <section class="view" id="view-behaviour">
+          <div id="behaviourContent"></div>
+        </section>
+
+        <!-- ============ TIMELINE ============ -->
+        <section class="view" id="view-timeline">
+          <div id="timelineContent"></div>
+        </section>
+
+        <!-- ============ NETWORK ============ -->
+        <section class="view" id="view-network">
+          <div id="networkContent"></div>
+        </section>
+
+        <!-- ============ CAMPAIGNS ============ -->
+        <section class="view" id="view-campaigns">
+          <div id="campaignsContent"></div>
+        </section>
+
+        <!-- ============ EVIDENCE ============ -->
+        <section class="view" id="view-evidence">
+          <div id="evidenceContent"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
+  <script src="app.js"></script>
+</body>
+</html>
